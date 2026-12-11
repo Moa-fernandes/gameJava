@@ -15,6 +15,10 @@ class GameHandler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=BASE_DIR, **kwargs)
 
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0")
+        super().end_headers()
+
     def do_GET(self):
         parsed = urllib.parse.urlparse(self.path)
         if parsed.path == "/api/activities":
@@ -41,8 +45,15 @@ class GameHandler(http.server.SimpleHTTPRequestHandler):
             code = payload.get("code", "")
             inputs = payload.get("inputs", [])
             step_mode = bool(payload.get("step_mode", False))
+            step_index = int(payload.get("step_index", 0))
 
-            result = interpret_activity(act_id, code, inputs, step_mode=step_mode)
+            result = interpret_activity(
+                act_id,
+                code,
+                inputs,
+                step_mode=step_mode,
+                step_index=step_index
+            )
             self.send_response(200)
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.end_headers()

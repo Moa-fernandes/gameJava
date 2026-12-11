@@ -8,15 +8,14 @@
 </head>
 <body>
   <div id="appShell" class="app-shell">
-    <!-- SIDEBAR ESQUERDA (AULAS) -->
     <aside id="sidebar" class="sidebar">
       <div class="sidebar-top">
-        <span class="brand-badge">☕ GameJava</span>
+        <span class="brand-badge">⚡ GameJava IDE</span>
         <button id="btnToggleSidebar" class="btn-collapse" type="button" title="Recolher/Expandir menu">☰</button>
       </div>
 
       <div class="guide-banner">
-        <strong>Próximo passo:</strong> abra uma aula abaixo, clique em <code>+ TRECHO</code> ou <code>⏭ STEP</code> e depois aperte <code>▶</code>.
+        <strong>Fluxo Rápido:</strong> escolha uma aula, clique em <code>+ TRECHO</code> ou <code>⏭ STEP</code> e execute com <code>▶</code> (ou <code>Ctrl+Enter</code>).
       </div>
 
       <div class="accordion-item">
@@ -92,7 +91,6 @@
       </div>
     </aside>
 
-    <!-- PALCO CENTRAL DO JOGO -->
     <div class="wood-frame">
       <header class="top-bar">
         <button id="btnMenu" class="btn-pill btn-wood" type="button">☰ AULAS</button>
@@ -103,7 +101,7 @@
         </div>
         <div class="top-actions">
           <button id="btnCurrentAbout" class="btn-pill btn-wood" type="button">📘 SOBRE</button>
-          <button id="btnHint" class="btn-pill btn-blue" type="button">HINTS</button>
+          <button id="btnHint" class="btn-pill btn-blue" type="button">💡 HINTS</button>
           <button id="btnRightMenu" class="btn-pill btn-gold" type="button">🏆 XP / PROVA</button>
         </div>
       </header>
@@ -111,16 +109,16 @@
       <main class="game-grid">
         <section class="left-column">
           <div class="goal-panel">
-            <div class="goal-header">GOAL</div>
+            <div class="goal-header">GOAL · OBJETIVO DA FASE</div>
             <p id="goalText" class="goal-desc"></p>
             <div id="goalVisual" class="goal-visual"></div>
           </div>
 
           <div class="stage-toolbar">
-            <button id="btnStep" class="btn-mini" type="button" title="Carregar e interpretar próximo trecho">⏭ STEP</button>
+            <button id="btnStep" class="btn-mini" type="button" title="Carregar e executar próximo trecho isoladamente">⏭ STEP</button>
             <div class="inputs-inline">
               <label for="inputsField">Entradas:</label>
-              <textarea id="inputsField" rows="3"></textarea>
+              <textarea id="inputsField" rows="3" placeholder="Uma entrada por linha"></textarea>
             </div>
             <span id="statusBadge" class="status-badge">AGUARDANDO</span>
           </div>
@@ -128,7 +126,10 @@
           <div class="stage-panel">
             <div id="stageVisual" class="stage-visual"></div>
             <div class="console-box">
-              <div class="console-title">CONSOLE / INTERPRETADOR</div>
+              <div class="console-header-row">
+                <span class="console-title">CONSOLE / INTERPRETADOR</span>
+                <button id="btnClearConsole" class="btn-clear-console" type="button" title="Limpar saída do console e palco">🗑 CLEAR</button>
+              </div>
               <pre id="consoleOutput" class="console-pre"></pre>
             </div>
           </div>
@@ -136,28 +137,41 @@
 
         <aside class="right-column">
           <div class="toolbox-panel">
-            <div class="toolbox-header">TOOLBOX</div>
+            <div class="toolbox-header">TOOLBOX · BLOCOS DE CÓDIGO</div>
             <div id="toolboxGrid" class="toolbox-grid"></div>
-            <button id="btnClearSlots" class="btn-clear" type="button">🗑 CLEAR</button>
+            <button id="btnClearSlots" class="btn-clear" type="button">🗑 CLEAR EDITOR</button>
           </div>
 
           <div class="tracks-panel">
-            <div class="tracks-header">TRECHOS CARREGADOS (SLOTS)</div>
+            <div class="tracks-header">TRECHOS CARREGADOS (SLOTS) · EDITOR JAVA</div>
             <div id="slotsContainer" class="slots-container"></div>
-            <textarea id="codeEditor" class="code-editor" rows="8" spellcheck="false" aria-label="Código Java carregado"></textarea>
+            <div class="vscode-editor">
+              <div class="vscode-topbar">
+                <span class="vscode-dots"><i></i><i></i><i></i></span>
+                <span class="vscode-tab">Main.java · UTF-8</span>
+                <span class="vscode-shortcut">Ctrl + Enter para rodar</span>
+              </div>
+              <div class="vscode-body">
+                <pre id="lineNumbers" class="line-numbers" aria-hidden="true">1</pre>
+                <textarea id="codeEditor" class="code-editor" rows="9" spellcheck="false" aria-label="Código Java carregado"></textarea>
+              </div>
+              <div class="vscode-statusbar">
+                <span id="cursorPosStatus">Ln 1, Col 1</span>
+                <span>Java 21 · pt-BR</span>
+              </div>
+            </div>
           </div>
 
-          <button id="btnPlay" class="btn-play" type="button" title="Executar atividade">▶</button>
+          <button id="btnPlay" class="btn-play" type="button" title="Executar código completo (Ctrl+Enter)">▶</button>
         </aside>
       </main>
 
       <footer class="site-footer">
-        <span id="footerAuthor">Programador Backend · Desenvolvimento de Sistemas — Firjan SENAI Maracanã</span>
+        <span id="footerAuthor">Programador Backend — Desenvolvimento de Sistemas — Firjan/Senai Maracanã</span>
         <span id="footerCopyright">© Moacir Fernandes Jr</span>
       </footer>
     </div>
 
-    <!-- SIDEBAR DIREITA (XP E PROVAS — ESTILO IDÊNTICO AO DA ESQUERDA) -->
     <aside id="rightSidebar" class="sidebar sidebar-right">
       <div class="sidebar-top">
         <span class="brand-badge">🏆 XP &amp; Provas</span>
@@ -172,7 +186,7 @@
         <div class="xp-bar-track">
           <div id="xpBarFill" class="xp-bar-fill" style="width: 0%;"></div>
         </div>
-        <div class="xp-sub" id="xpProgressText">0 / 300 XP (Prova + Fases)</div>
+        <div class="xp-sub" id="xpProgressText">0 / 460 XP (Prova + Fases)</div>
       </div>
 
       <div class="accordion-item">
@@ -204,7 +218,6 @@
     </aside>
   </div>
 
-  <!-- MODAL SOBRE / DICAS -->
   <div id="modalOverlay" class="modal-overlay hidden">
     <div class="modal-card">
       <div class="modal-top">
@@ -215,7 +228,6 @@
     </div>
   </div>
 
-  <!-- MODAL DA PROVA GAMIFICADA -->
   <div id="examModalOverlay" class="modal-overlay hidden">
     <div class="modal-card modal-exam-card">
       <div class="modal-top">

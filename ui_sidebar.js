@@ -22,6 +22,22 @@ window.GameSidebar = (function () {
         if (icon) icon.textContent = willOpen ? "▾" : "▸";
       });
     });
+
+    const modalOverlay = document.getElementById("modalOverlay");
+    if (modalOverlay) {
+      modalOverlay.addEventListener("click", (e) => {
+        if (e.target === modalOverlay) closeModal();
+      });
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeModal();
+        if (window.GameExam && typeof window.GameExam.closeModal === "function") {
+          window.GameExam.closeModal();
+        }
+      }
+    });
   }
 
   function renderGroupActivities(activities, onSelectActivityId) {
@@ -51,13 +67,17 @@ window.GameSidebar = (function () {
   }
 
   function openModal(title, htmlText) {
-    document.getElementById("modalTitle").textContent = title;
-    document.getElementById("modalBody").innerHTML = htmlText;
-    document.getElementById("modalOverlay").classList.remove("hidden");
+    const titleEl = document.getElementById("modalTitle");
+    const bodyEl = document.getElementById("modalBody");
+    const overlayEl = document.getElementById("modalOverlay");
+    if (titleEl) titleEl.textContent = title;
+    if (bodyEl) bodyEl.innerHTML = htmlText;
+    if (overlayEl) overlayEl.classList.remove("hidden");
   }
 
   function closeModal() {
-    document.getElementById("modalOverlay").classList.add("hidden");
+    const overlayEl = document.getElementById("modalOverlay");
+    if (overlayEl) overlayEl.classList.add("hidden");
   }
 
   return {

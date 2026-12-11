@@ -1,8 +1,10 @@
 window.GameExam = (function () {
   const STORAGE_KEY = "gamejava_exam_state_v1";
+  const PHASES_XP_KEY = "gamejava_completed_phases_v1";
   let examData = null;
   let userAnswers = {};
   let completedDate = null;
+  let completedPhases = [];
 
   function loadSaved() {
     try {
@@ -12,9 +14,14 @@ window.GameExam = (function () {
         userAnswers = parsed.answers || {};
         completedDate = parsed.completedDate || null;
       }
+      const rawPhases = localStorage.getItem(PHASES_XP_KEY);
+      if (rawPhases) {
+        completedPhases = JSON.parse(rawPhases) || [];
+      }
     } catch (e) {
       userAnswers = {};
       completedDate = null;
+      completedPhases = [];
     }
   }
 
@@ -26,6 +33,16 @@ window.GameExam = (function () {
         completedDate
       })
     );
+    localStorage.setItem(PHASES_XP_KEY, JSON.stringify(completedPhases));
+  }
+
+  function registerPhaseCompleted(activityId) {
+    const idNum = Number(activityId);
+    if (!completedPhases.includes(idNum)) {
+      completedPhases.push(idNum);
+      saveState();
+      updateSidebarStats();
+    }
   }
 
   function formatNowBr() {
@@ -35,7 +52,7 @@ window.GameExam = (function () {
   }
 
   function computeStats() {
-    if (!examData) return { correct: 0, answered: 0, total: 15, points: 0, xp: 0 };
+    if (!examData) return { correct: 0, answered: 0, total: 15, points: 0, examXp: 0, phaseXp: 0, totalXp: 0 };
     let correct = 0;
     let answered = 0;
     examData.questions.forEach((q) => {
@@ -46,36 +63,47 @@ window.GameExam = (function () {
       }
     });
     const points = correct * (examData.points_per_question || 2);
-    const xp = correct * (examData.xp_per_question || 20);
+    const examXp = correct * (examData.xp_per_question || 20);
+    const phaseXp = completedPhases.length * 10;
     return {
       correct,
       answered,
       total: examData.questions.length,
       points,
-      xp
+      examXp,
+      phaseXp,
+      totalXp: examXp + phaseXp
     };
   }
 
   function updateSidebarStats() {
     if (!examData) return;
     const stats = computeStats();
-    const maxXp = stats.total * (examData.xp_per_question || 20);
-    const pct = Math.min(100, Math.round((stats.xp / maxXp) * 100));
+    const maxXp = stats.total * (examData.xp_per_question || 20) + 160;
+    const pct = Math.min(100, Math.round((stats.totalXp / maxXp) * 100));
 
     let levelTitle = "Nível 1 · Iniciante";
-    if (stats.xp >= 260) levelTitle = "Nível 4 · Mestre POO";
-    else if (stats.xp >= 180) levelTitle = "Nível 3 · Dev Backend";
-    else if (stats.xp >= 80) levelTitle = "Nível 2 · Aprendiz Java";
+    if (stats.totalXp >= 360) levelTitle = "Nível 4 · Arquiteto POO";
+    else if (stats.totalXp >= 220) levelTitle = "Nível 3 · Dev Backend";
+    else if (stats.totalXp >= 80) levelTitle = "Nível 2 · Aprendiz Java";
 
-    document.getElementById("xpLevelBadge").textContent = levelTitle;
-    document.getElementById("xpTotalBadge").textContent = `${stats.xp} XP`;
-    document.getElementById("xpBarFill").style.width = `${pct}%`;
-    document.getElementById("xpProgressText").textContent = `${stats.xp} / ${maxXp} XP · ${stats.correct}/${stats.total} acertos`;
+    const lvlEl = document.getElementById("xpLevelBadge");
+    const totEl = document.getElementById("xpTotalBadge");
+    const barEl = document.getElementById("xpBarFill");
+    const progEl = document.getElementById("xpProgressText");
+    if (lvlEl) lvlEl.textContent = levelTitle;
+    if (totEl) totEl.textContent = `${stats.totalXp} XP`;
+    if (barEl) barEl.style.width = `${pct}%`;
+    if (progEl) progEl.textContent = `${stats.totalXp} / ${maxXp} XP · Prova (${stats.correct}/${stats.total}) + ${completedPhases.length} fases`;
 
-    document.getElementById("examTitleSide").textContent = examData.title;
-    document.getElementById("examDateAddedSide").textContent = examData.date_added;
-    document.getElementById("examDateDoneSide").textContent = completedDate || "Em andamento / Não concluída";
-    document.getElementById("examScoreSide").textContent = `${stats.points} / ${stats.total * 2} pts (${stats.xp} XP)`;
+    const titleSide = document.getElementById("examTitleSide");
+    const addedSide = document.getElementById("examDateAddedSide");
+    const doneSide = document.getElementById("examDateDoneSide");
+    const scoreSide = document.getElementById("examScoreSide");
+    if (titleSide) titleSide.textContent = examData.title;
+    if (addedSide) addedSide.textContent = examData.date_added;
+    if (doneSide) doneSide.textContent = completedDate || "Em andamento / Não concluída";
+    if (scoreSide) scoreSide.textContent = `${stats.points} / ${stats.total * 2} pts (${stats.examXp} XP)`;
 
     const datesTop = document.getElementById("examModalDates");
     if (datesTop) {
@@ -84,7 +112,7 @@ window.GameExam = (function () {
 
     const summaryBar = document.getElementById("examSummaryBar");
     if (summaryBar) {
-      summaryBar.innerHTML = `<strong>Progresso:</strong> ${stats.answered}/${stats.total} respondidas · <strong>Acertos:</strong> ${stats.correct} (${stats.points} pts / ${stats.xp} XP). Cada questão mostra a <strong>correta</strong>, a <strong>errada</strong> e o <strong>motivo</strong>.`;
+      summaryBar.innerHTML = `<strong>Progresso:</strong> ${stats.answered}/${stats.total} respondidas · <strong>Acertos:</strong> ${stats.correct} (${stats.points} pts / ${stats.examXp} XP). Cada questão mostra a <strong>correta</strong>, a <strong>errada</strong> e o <strong>motivo</strong>.`;
     }
 
     const quickMap = document.getElementById("examQuickMap");
@@ -147,13 +175,10 @@ window.GameExam = (function () {
         btn.addEventListener("click", () => {
           userAnswers[q.number] = opt.key;
           const allDone = examData.questions.every((item) => Boolean(userAnswers[item.number]));
-          if (allDone && !completedDate) {
+          if (allDone) {
             completedDate = formatNowBr();
           } else if (!completedDate) {
             completedDate = `Iniciada em ${formatNowBr()}`;
-          }
-          if (allDone) {
-            completedDate = formatNowBr();
           }
           saveState();
           updateSidebarStats();
@@ -182,7 +207,8 @@ window.GameExam = (function () {
   function openModal(scrollToQuestion = null) {
     renderQuestions();
     updateSidebarStats();
-    document.getElementById("examModalOverlay").classList.remove("hidden");
+    const overlay = document.getElementById("examModalOverlay");
+    if (overlay) overlay.classList.remove("hidden");
     if (scrollToQuestion) {
       const target = document.getElementById(`exam_q_${scrollToQuestion}`);
       if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -190,7 +216,8 @@ window.GameExam = (function () {
   }
 
   function closeModal() {
-    document.getElementById("examModalOverlay").classList.add("hidden");
+    const overlay = document.getElementById("examModalOverlay");
+    if (overlay) overlay.classList.add("hidden");
   }
 
   function resetExam() {
@@ -206,15 +233,27 @@ window.GameExam = (function () {
     loadSaved();
     updateSidebarStats();
 
-    document.getElementById("btnOpenExamModal").addEventListener("click", () => openModal());
-    document.getElementById("btnRightMenu").addEventListener("click", () => openModal());
-    document.getElementById("btnCloseExamModal").addEventListener("click", closeModal);
-    document.getElementById("btnResetExam").addEventListener("click", resetExam);
+    const btnOpen = document.getElementById("btnOpenExamModal");
+    const btnRight = document.getElementById("btnRightMenu");
+    const btnClose = document.getElementById("btnCloseExamModal");
+    const btnReset = document.getElementById("btnResetExam");
+    const overlay = document.getElementById("examModalOverlay");
+
+    if (btnOpen) btnOpen.addEventListener("click", () => openModal());
+    if (btnRight) btnRight.addEventListener("click", () => openModal());
+    if (btnClose) btnClose.addEventListener("click", closeModal);
+    if (btnReset) btnReset.addEventListener("click", resetExam);
+    if (overlay) {
+      overlay.addEventListener("click", (e) => {
+        if (e.target === overlay) closeModal();
+      });
+    }
   }
 
   return {
     init,
     openModal,
-    closeModal
+    closeModal,
+    registerPhaseCompleted
   };
 })();
