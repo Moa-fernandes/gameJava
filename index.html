@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GameJava — Aulas POO (02 a 06), ArrayList &amp; Prova Gamificada</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="appShell" class="app-shell">
+    <!-- SIDEBAR ESQUERDA (AULAS) -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-top">
+        <span class="brand-badge">☕ GameJava</span>
+        <button id="btnToggleSidebar" class="btn-collapse" type="button" title="Recolher/Expandir menu">☰</button>
+      </div>
+
+      <div class="guide-banner">
+        <strong>Próximo passo:</strong> abra uma aula abaixo, clique em <code>+ TRECHO</code> ou <code>⏭ STEP</code> e depois aperte <code>▶</code>.
+      </div>
+
+      <div class="accordion-item">
+        <button class="accordion-trigger" type="button" data-acc="aula_1" aria-expanded="false">
+          <span>1. Vetores &amp; ArrayList</span>
+          <span class="acc-icon">▸</span>
+        </button>
+        <div class="accordion-panel hidden">
+          <div class="nav-row">
+            <button class="nav-phase" data-activity-id="1" type="button">Fase 1: Notas (Vetor)</button>
+            <button class="nav-about" data-about-key="fase_1" type="button">Sobre</button>
+          </div>
+          <div class="nav-row">
+            <button class="nav-phase" data-activity-id="2" type="button">Fase 2: ArrayList</button>
+            <button class="nav-about" data-about-key="fase_2" type="button">Sobre</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion-item">
+        <button class="accordion-trigger" type="button" data-acc="poo_02" aria-expanded="false">
+          <span>2. POO 02 (Sintaxe &amp; Casting)</span>
+          <span class="acc-icon">▸</span>
+        </button>
+        <div class="accordion-panel hidden">
+          <button class="nav-about nav-about-full" data-about-key="poo_02" type="button">📘 Sobre = Matéria (POO 02)</button>
+          <div id="acc_poo_02" class="acc-phases"></div>
+        </div>
+      </div>
+
+      <div class="accordion-item">
+        <button class="accordion-trigger" type="button" data-acc="poo_03" aria-expanded="false">
+          <span>3. POO 03 (Scanner &amp; if)</span>
+          <span class="acc-icon">▸</span>
+        </button>
+        <div class="accordion-panel hidden">
+          <button class="nav-about nav-about-full" data-about-key="poo_03" type="button">📘 Sobre = Matéria (POO 03)</button>
+          <div id="acc_poo_03" class="acc-phases"></div>
+        </div>
+      </div>
+
+      <div class="accordion-item">
+        <button class="accordion-trigger" type="button" data-acc="poo_04" aria-expanded="false">
+          <span>4. POO 04 (switch / case)</span>
+          <span class="acc-icon">▸</span>
+        </button>
+        <div class="accordion-panel hidden">
+          <button class="nav-about nav-about-full" data-about-key="poo_04" type="button">📘 Sobre = Matéria (POO 04)</button>
+          <div id="acc_poo_04" class="acc-phases"></div>
+        </div>
+      </div>
+
+      <div class="accordion-item">
+        <button class="accordion-trigger" type="button" data-acc="poo_05" aria-expanded="false">
+          <span>5. POO 05 (Repetição)</span>
+          <span class="acc-icon">▸</span>
+        </button>
+        <div class="accordion-panel hidden">
+          <button class="nav-about nav-about-full" data-about-key="poo_05" type="button">📘 Sobre = Matéria (POO 05)</button>
+          <div id="acc_poo_05" class="acc-phases"></div>
+        </div>
+      </div>
+
+      <div class="accordion-item">
+        <button class="accordion-trigger" type="button" data-acc="poo_06" aria-expanded="false">
+          <span>6. POO 06 (Vetores &amp; Listas)</span>
+          <span class="acc-icon">▸</span>
+        </button>
+        <div class="accordion-panel hidden">
+          <button class="nav-about nav-about-full" data-about-key="poo_06" type="button">📘 Sobre = Matéria (POO 06)</button>
+          <div id="acc_poo_06" class="acc-phases"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- PALCO CENTRAL DO JOGO -->
+    <div class="wood-frame">
+      <header class="top-bar">
+        <button id="btnMenu" class="btn-pill btn-wood" type="button">☰ AULAS</button>
+        <div class="level-switch">
+          <button id="btnPrevPhase" class="btn-arrow" type="button" title="Fase anterior">◀</button>
+          <h1 id="phaseTitle">Fase 1: Notas da Turma</h1>
+          <button id="btnNextPhase" class="btn-arrow" type="button" title="Próxima fase">▶</button>
+        </div>
+        <div class="top-actions">
+          <button id="btnCurrentAbout" class="btn-pill btn-wood" type="button">📘 SOBRE</button>
+          <button id="btnHint" class="btn-pill btn-blue" type="button">HINTS</button>
+          <button id="btnRightMenu" class="btn-pill btn-gold" type="button">🏆 XP / PROVA</button>
+        </div>
+      </header>
+
+      <main class="game-grid">
+        <section class="left-column">
+          <div class="goal-panel">
+            <div class="goal-header">GOAL</div>
+            <p id="goalText" class="goal-desc"></p>
+            <div id="goalVisual" class="goal-visual"></div>
+          </div>
+
+          <div class="stage-toolbar">
+            <button id="btnStep" class="btn-mini" type="button" title="Carregar e interpretar próximo trecho">⏭ STEP</button>
+            <div class="inputs-inline">
+              <label for="inputsField">Entradas:</label>
+              <textarea id="inputsField" rows="3"></textarea>
+            </div>
+            <span id="statusBadge" class="status-badge">AGUARDANDO</span>
+          </div>
+
+          <div class="stage-panel">
+            <div id="stageVisual" class="stage-visual"></div>
+            <div class="console-box">
+              <div class="console-title">CONSOLE / INTERPRETADOR</div>
+              <pre id="consoleOutput" class="console-pre"></pre>
+            </div>
+          </div>
+        </section>
+
+        <aside class="right-column">
+          <div class="toolbox-panel">
+            <div class="toolbox-header">TOOLBOX</div>
+            <div id="toolboxGrid" class="toolbox-grid"></div>
+            <button id="btnClearSlots" class="btn-clear" type="button">🗑 CLEAR</button>
+          </div>
+
+          <div class="tracks-panel">
+            <div class="tracks-header">TRECHOS CARREGADOS (SLOTS)</div>
+            <div id="slotsContainer" class="slots-container"></div>
+            <textarea id="codeEditor" class="code-editor" rows="8" spellcheck="false" aria-label="Código Java carregado"></textarea>
+          </div>
+
+          <button id="btnPlay" class="btn-play" type="button" title="Executar atividade">▶</button>
+        </aside>
+      </main>
+
+      <footer class="site-footer">
+        <span id="footerAuthor">Programador Backend · Desenvolvimento de Sistemas — Firjan SENAI Maracanã</span>
+        <span id="footerCopyright">© Moacir Fernandes Jr</span>
+      </footer>
+    </div>
+
+    <!-- SIDEBAR DIREITA (XP E PROVAS — ESTILO IDÊNTICO AO DA ESQUERDA) -->
+    <aside id="rightSidebar" class="sidebar sidebar-right">
+      <div class="sidebar-top">
+        <span class="brand-badge">🏆 XP &amp; Provas</span>
+        <button id="btnToggleRightSidebar" class="btn-collapse" type="button" title="Recolher/Expandir XP e Provas">☰</button>
+      </div>
+
+      <div class="xp-card">
+        <div class="xp-row">
+          <span class="xp-level" id="xpLevelBadge">Nível 1 · Iniciante</span>
+          <strong class="xp-total" id="xpTotalBadge">0 XP</strong>
+        </div>
+        <div class="xp-bar-track">
+          <div id="xpBarFill" class="xp-bar-fill" style="width: 0%;"></div>
+        </div>
+        <div class="xp-sub" id="xpProgressText">0 / 300 XP (Prova + Fases)</div>
+      </div>
+
+      <div class="accordion-item">
+        <button class="accordion-trigger" type="button" data-acc="provas_list" aria-expanded="false">
+          <span>📝 Provas Oficiais (POO)</span>
+          <span class="acc-icon">▸</span>
+        </button>
+        <div class="accordion-panel hidden">
+          <div class="exam-meta-box">
+            <div><strong>Prova:</strong> <span id="examTitleSide">Prova Oficial · POO Java</span></div>
+            <div><strong>Entrou em:</strong> <span id="examDateAddedSide">11/12/2026</span></div>
+            <div><strong>Feita em:</strong> <span id="examDateDoneSide">Ainda não concluída</span></div>
+            <div><strong>Nota / XP:</strong> <span id="examScoreSide">0 / 30 pts (0 XP)</span></div>
+          </div>
+          <button id="btnOpenExamModal" class="nav-about nav-about-full" type="button">🎮 Fazer / Revisar Prova (15 Q)</button>
+          <button id="btnResetExam" class="nav-phase" type="button">↺ Refazer Prova do Zero</button>
+        </div>
+      </div>
+
+      <div class="accordion-item">
+        <button class="accordion-trigger" type="button" data-acc="exam_questoes" aria-expanded="false">
+          <span>📋 Mapa das 15 Questões</span>
+          <span class="acc-icon">▸</span>
+        </button>
+        <div class="accordion-panel hidden">
+          <div id="examQuickMap" class="exam-quick-map"></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- MODAL SOBRE / DICAS -->
+  <div id="modalOverlay" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-top">
+        <strong id="modalTitle">Sobre a Matéria</strong>
+        <button id="btnCloseModal" type="button">✕</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL DA PROVA GAMIFICADA -->
+  <div id="examModalOverlay" class="modal-overlay hidden">
+    <div class="modal-card modal-exam-card">
+      <div class="modal-top">
+        <div>
+          <strong id="examModalTitle">Prova Oficial · POO Java (15 Questões)</strong>
+          <div class="exam-modal-dates" id="examModalDates">Entrou em: 11/12/2026 · Feita em: —</div>
+        </div>
+        <button id="btnCloseExamModal" type="button">✕</button>
+      </div>
+      <div class="exam-summary-bar" id="examSummaryBar">
+        Responda cada questão para ver na hora a <strong>alternativa correta</strong>, a <strong>errada</strong> e o <strong>motivo técnico</strong>.
+      </div>
+      <div id="examQuestionsContainer" class="exam-questions-container"></div>
+    </div>
+  </div>
+
+  <script src="ui_sidebar.js"></script>
+  <script src="prova_gamificada.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
