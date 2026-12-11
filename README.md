@@ -1,5 +1,8 @@
 # GameJava — Plataforma Interativa de POO Java
 
+[![GameJava CI](https://github.com/Moa-fernandes/gameJava/actions/workflows/ci.yml/badge.svg)](https://github.com/Moa-fernandes/gameJava/actions/workflows/ci.yml)
+
+
 Aplicacao educacional gamificada desenvolvida para estudo pratico de **Programacao Orientada a Objetos em Java** (Firjan SENAI Maracana — Programador Backend / Desenvolvimento de Sistemas).
 
 ## Funcionalidades
