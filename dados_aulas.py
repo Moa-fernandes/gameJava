@@ -1,7 +1,7 @@
 AUTHOR_INFO = {
     "name": "Moacir Fernandes Jr",
     "student_line": (
-        "Programador Backend — Desenvolvimento de Sistemas -- Firjan/Senai Maracanã; "
+        "Programador Backend — Desenvolvimento de Sistemas — Firjan/Senai Maracanã; "
         
     ),
     "copyright": "© Moacir Fernandes Jr"
